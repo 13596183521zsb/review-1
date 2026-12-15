@@ -124,3 +124,19 @@ jobs:
           incremental: 'true'
           incremental_overlap_mode: 'inclusive_iou'
           incremental_overlap_threshold: '0.5'
+          # Upload the raw JSON result + stderr as workflow artifacts.
+          # The action gates on a string comparison, so 'true' must be quoted.
+          upload_artifacts: 'true'
+
+      - name: Export HTML report
+        if: always()
+        continue-on-error: true
+        run: ocr session export -o ocr-report.html
+
+      - name: Upload HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ocr-review-report
+          path: ocr-report.html
+          retention-days: 30
