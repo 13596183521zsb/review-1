@@ -1,7 +1,7 @@
 # OpenCodeReview - GitHub Actions PR Auto-Review Demo
 #
 # Demonstrates invoking the reusable action for both automatic PR review
-# (pull_request_target: opened/synchronize/reopened) and on-demand re-review
+# (pull_request: opened/synchronize/reopened) and on-demand re-review
 # via comments starting with '/open-code-review' or '@open-code-review'.
 #
 # Required secrets/vars (Settings -> Secrets and variables -> Actions):
@@ -18,8 +18,8 @@ name: OpenCodeReview PR Review
 # Conditional concurrency group.
 #
 # GitHub Actions evaluates concurrency BEFORE job-level if-conditions. With a
-# flat group (ocr-<pr_number>), every comment on the PR — even an unrelated
-# conversation reply that will be skipped — enters the same group and, because
+# flat group (ocr-<pr_number>), every comment on the PR 鈥?even an unrelated
+# conversation reply that will be skipped 鈥?enters the same group and, because
 # cancel-in-progress is true, cancels any in-progress review. The result: a
 # single normal comment kills a running review, and you see "two runs, one
 # cancelled" in the Actions tab.
@@ -32,7 +32,7 @@ concurrency:
   group: >-
     ${{
       (
-        github.event_name == 'pull_request_target'
+        github.event_name == 'pull_request'
         || (
           github.event_name == 'issue_comment'
           && github.event.issue.pull_request
@@ -54,10 +54,10 @@ concurrency:
   cancel-in-progress: true
 
 on:
-  # Use pull_request_target instead of pull_request so that secrets are
+  # Switched from pull_request_target to pull_request (secrets still available for same-repo PRs)
   # available even for PRs from forks. This is safe because the reusable
   # action only reads the diff and does not execute any code from the PR.
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
   issue_comment:
     types: [created]
@@ -76,7 +76,7 @@ jobs:
     # issue_comment triggers are further gated on author_association so only
     # MEMBER/OWNER/COLLABORATOR users can spend LLM quota via re-review.
     if: |
-      github.event_name == 'pull_request_target'
+      github.event_name == 'pull_request'
       || (
         github.event_name == 'issue_comment'
         && github.event.issue.pull_request
@@ -118,7 +118,7 @@ jobs:
           llm_model: ${{ vars.OCR_LLM_MODEL }}
           llm_use_anthropic: ${{ vars.OCR_LLM_USE_ANTHROPIC }}
           # For issue_comment triggers, pass the resolved refs; for
-          # pull_request_target the action resolves them from the event.
+          # pull_request the action resolves them from the event.
           base_ref: ${{ steps.pr-context.outputs.base_ref }}
           head_sha: ${{ steps.pr-context.outputs.head_sha }}
           incremental: 'true'
