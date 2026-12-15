@@ -64,4 +64,14 @@ public class Demo {
     public int divide(int a, int b) {
         return a / b;
     }
+
+    /** 问题9：流没关闭，异常被吞，还返回 null。 */
+    public String readFirstLine(String path) {
+        try {
+            BufferedReader reader = new BufferedReader(new FileReader(path));
+            return reader.readLine();
+        } catch (Exception e) {
+            return null;
+        }
+    }
 }
